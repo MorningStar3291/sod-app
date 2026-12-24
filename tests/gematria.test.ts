@@ -4,7 +4,7 @@ import {
   calculateGematria,
   compareGematria,
   normalizeHebrew,
-} from "../src/gematria.ts";
+} from "../src/gematria.js";
 
 test("standard gematria: שלום = 376", () => {
   assert.equal(calculateGematria("שלום").total, 376);
