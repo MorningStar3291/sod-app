@@ -49,11 +49,6 @@ const EXTENDED_FINALS: Readonly<Record<string, number>> = {
   ך: 500, ם: 600, ן: 700, ף: 800, ץ: 900,
 };
 
-/**
- * Hebrew combining marks only. Hebrew punctuation such as maqaf (־),
- * paseq (׀), sof pasuq (׃), and nun hafukha (׆) is deliberately retained
- * so it can be reported in ignoredCharacters.
- */
 const HEBREW_MARKS = /[\u0591-\u05BD\u05BF\u05C1-\u05C2\u05C4-\u05C5\u05C7]/gu;
 const HEBREW_LETTER = /^[א-ת]$/u;
 const WHITESPACE = /^\s$/u;
@@ -107,28 +102,16 @@ function baseLetterValue(letter: string, method: GematriaMethod): number {
 }
 
 /**
- * Remove Hebrew vowel/cantillation marks and normalize final letters.
- * Punctuation and whitespace are retained.
+ * Normalize for comparison: remove niqqud, cantillation, punctuation,
+ * whitespace, and non-Hebrew characters; map final letters to base forms.
  */
 export function normalizeHebrew(input: string): string {
-  return input
-    .normalize("NFC")
-    .replace(HEBREW_MARKS, "")
-    .replace(/[ךםןףץ]/gu, (letter) => FINALS[letter] ?? letter);
+  return [...input.normalize("NFC").replace(HEBREW_MARKS, "")]
+    .filter((character) => HEBREW_LETTER.test(character))
+    .map((letter) => FINALS[letter] ?? letter)
+    .join("");
 }
 
-/**
- * Conventions:
- * - standard: ordinary 1–400 values; final letters equal their regular forms.
- * - gadol: ordinary values for regular letters; final letters are 500–900
- *   when finalLetterPolicy is "extended".
- * - katan: reduce each letter's standard value to a digital root (1–9).
- * - ordinal: Aleph=1 through Tav=22; final letters use their base letter's rank.
- *
- * The extended final-letter policy is valid only with "gadol".
- * Some sources use variant conventions; callers should display the selected
- * convention and must not imply it is universal.
- */
 export function calculateGematria(
   input: string,
   options: GematriaOptions = {},
@@ -137,7 +120,6 @@ export function calculateGematria(
   const finalLetterPolicy =
     options.finalLetterPolicy ?? (method === "gadol" ? "extended" : "regular");
 
-  // Runtime validation is required because callers may pass untrusted MCP/API input.
   assertOptions(method, finalLetterPolicy);
 
   const letters: LetterValue[] = [];
