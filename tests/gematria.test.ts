@@ -20,10 +20,7 @@ test("gadol assigns extended values to final letters", () => {
 
 test("gadol can explicitly use regular final-letter values", () => {
   assert.equal(
-    calculateGematria("ך", {
-      method: "gadol",
-      finalLetterPolicy: "regular",
-    }).total,
+    calculateGematria("ך", { method: "gadol", finalLetterPolicy: "regular" }).total,
     20,
   );
 });
@@ -43,22 +40,24 @@ test("normalization removes niqqud and maps final letters", () => {
   assert.equal(normalizeHebrew("מלך"), "מלכ");
 });
 
-test("Hebrew punctuation is retained in normalization and reported", () => {
+test("Hebrew punctuation is removed from normalization and reported", () => {
   const result = calculateGematria("שלום־עולם׃");
   assert.equal(result.total, 522);
-  assert.equal(result.normalized, "שלום־עולמ׃");
+  assert.equal(result.normalized, "שלוםעולמ");
   assert.deepEqual(result.ignoredCharacters, ["־", "׃"]);
 });
 
-test("ordinary punctuation is ignored and reported", () => {
+test("ordinary punctuation is removed from normalization and reported", () => {
   const result = calculateGematria("שלום!");
   assert.equal(result.total, 376);
+  assert.equal(result.normalized, "שלום");
   assert.deepEqual(result.ignoredCharacters, ["!"]);
 });
 
-test("whitespace is ignored without being reported", () => {
+test("whitespace is removed from normalization and is not reported", () => {
   const result = calculateGematria("של ום");
   assert.equal(result.total, 376);
+  assert.equal(result.normalized, "שלום");
   assert.deepEqual(result.ignoredCharacters, []);
 });
 
@@ -73,31 +72,24 @@ test("empty input produces zero", () => {
 
 test("extended final-letter policy is rejected outside gadol", () => {
   assert.throws(
-    () =>
-      calculateGematria("ך", {
-        method: "standard",
-        finalLetterPolicy: "extended",
-      }),
+    () => calculateGematria("ך", {
+      method: "standard",
+      finalLetterPolicy: "extended",
+    }),
     /supported only with the "gadol" method/,
   );
 });
 
 test("invalid runtime method is rejected", () => {
   assert.throws(
-    () =>
-      calculateGematria("אב", {
-        method: "unknown" as never,
-      }),
+    () => calculateGematria("אב", { method: "unknown" as never }),
     /Unsupported gematria method/,
   );
 });
 
 test("invalid runtime final-letter policy is rejected", () => {
   assert.throws(
-    () =>
-      calculateGematria("אב", {
-        finalLetterPolicy: "unknown" as never,
-      }),
+    () => calculateGematria("אב", { finalLetterPolicy: "unknown" as never }),
     /Unsupported final-letter policy/,
   );
 });
